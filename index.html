@@ -404,6 +404,10 @@ html[dir=rtl] .drawer{transform:translateX(-105%)}
   display:flex;align-items:center;gap:.8rem;font-weight:700;box-shadow:var(--shadow);
   transform:translateY(140%);transition:transform .5s var(--ease)}
 .cart-bar.show{transform:none}
+/* P0 fix (9 Dec audit): the fixed cart bar overlays page-bottom content, so the
+   reservation error and footer can sit underneath it. Clear the bar when visible. */
+html{scroll-padding-bottom:110px}
+body:has(#cart-bar.show) footer{padding-bottom:calc(2.2rem + 104px)}
 .cart-bar .grow{flex:1;text-align:start}
 .toast{position:fixed;z-index:90;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:50%;
   transform:translate(-50%,80px);background:var(--bark);color:#fff3d6;font-weight:600;
@@ -1715,6 +1719,7 @@ document.getElementById("reserve-form").addEventListener("submit",function(e){
   var err=document.getElementById("reserve-error");
   if(!name||!validPhone(phone)||!date){
     err.classList.add("show");lastReservation=null;renderReservationConfirm();
+    err.scrollIntoView({block:"center",behavior:reduced?"auto":"smooth"});
     haptic([30,40,30]);return;
   }
   err.classList.remove("show");
